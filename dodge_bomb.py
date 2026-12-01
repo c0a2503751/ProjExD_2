@@ -62,6 +62,20 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    大きさの違う爆弾Surfaceのリストと、加速度のリストを作る関数（機能2）
+    戻り値：爆弾Surfaceのリスト, 加速度のリスト（どちらも10段階）
+    """
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20 * r, 20 * r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
+        bb_img.set_colorkey((0, 0, 0))  # 黒い部分を透明にする
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -69,6 +83,7 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    bb_imgs, bb_accs = init_bb_imgs()  # 機能2：大きさ・加速度のリスト
     bb_img = pg.Surface((20, 20)) #2
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10) #2
     bb_img.set_colorkey((0, 0, 0)) #2
@@ -131,6 +146,16 @@ def main():
         # 縦方向が画面外なら速度を反転
         if not tate:
             vy *= -1
+
+        # 機能2：経過時間に応じた爆弾の大きさと加速度を選ぶ
+        idx = min(tmr // 500, 9)
+        bb_img = bb_imgs[idx]
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+
+        avx = vx * bb_accs[min(tmr // 500, 9)]
+        avy = vy * bb_accs[min(tmr // 500, 9)]
+        bb_rct.move_ip(avx, avy)        
 
         if kk_rct.colliderect(bb_rct):
             gameover(screen) # 機能1：ゲームオーバー画面
