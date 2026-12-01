@@ -18,7 +18,7 @@ DELTA = {
     pg.K_RIGHT: (5, 0)
 } #r1
 
-def check_bound(obj_rct):
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
     画面内か画面外かを判定する関数
     引数 obj_rct：こうかとんRect or 爆弾Rect
