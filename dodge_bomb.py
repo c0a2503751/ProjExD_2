@@ -1,7 +1,11 @@
+import math
 import os
-import sys
-import pygame as pg
 import random
+import sys
+import time
+
+import pygame as pg
+
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -17,6 +21,8 @@ DELTA = {
 def check_bound(obj_rct):
     """
     画面内か画面外かを判定する関数
+    引数 obj_rct：こうかとんRect or 爆弾Rect
+    戻り値：横方向, 縦方向の判定結果タプル（True：画面内 / False：画面外）
     """
     yoko, tate = True, True
 
@@ -28,6 +34,33 @@ def check_bound(obj_rct):
 
     return yoko, tate #3
 
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面を5秒間表示する関数（機能1）
+    引数 screen：画面Surface
+    """
+    # 黒い矩形を描いた半透明のSurfaceを作る
+    bg = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(bg, (0, 0, 0), (0, 0, WIDTH, HEIGHT))
+    bg.set_alpha(200)  # 透明度（0：透明〜255：不透明）
+
+    # 白文字で「Game Over」と書いたSurfaceを作り、bgの中央に貼る
+    font = pg.font.Font(None, 200)
+    txt = font.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    bg.blit(txt, txt_rct)
+
+    # 泣いているこうかとん画像を文字の左右に貼る
+    cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    cry_rct1 = cry_img.get_rect(center=(txt_rct.left - 80, HEIGHT // 2))
+    cry_rct2 = cry_img.get_rect(center=(txt_rct.right + 80, HEIGHT // 2))
+    bg.blit(cry_img, cry_rct1)
+    bg.blit(cry_img, cry_rct2)
+
+    # bgを画面に貼って表示し、5秒待つ
+    screen.blit(bg, (0, 0))
+    pg.display.update()
+    time.sleep(5)
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -100,6 +133,7 @@ def main():
             vy *= -1
 
         if kk_rct.colliderect(bb_rct):
+            gameover(screen) # 機能1：ゲームオーバー画面
             return #4
         
         screen.blit(bb_img, bb_rct)
