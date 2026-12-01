@@ -98,6 +98,9 @@ def main():
         # 縦方向が画面外なら速度を反転
         if not tate:
             vy *= -1
+
+        if kk_rct.colliderect(bb_rct):
+            return #4
         
         screen.blit(bb_img, bb_rct)
         pg.display.update()
