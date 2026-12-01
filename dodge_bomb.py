@@ -14,6 +14,20 @@ DELTA = {
     pg.K_RIGHT: (5, 0)
 } #r1
 
+def check_bound(obj_rct):
+    """
+    画面内か画面外かを判定する関数
+    """
+    yoko, tate = True, True
+
+    if obj_rct.left < 0 or WIDTH < obj_rct.right:
+        yoko = False
+
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
+        tate = False
+
+    return yoko, tate #3
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -54,9 +68,37 @@ def main():
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1] #r1
 
+        # 移動前の位置を保存
+        old_rct = kk_rct.copy()
+
+        # こうかとんを移動
         kk_rct.move_ip(sum_mv)
+
+        # 画面内か判定
+        yoko, tate = check_bound(kk_rct)
+
+        # 画面外なら元の位置に戻す
+        if not yoko:
+            kk_rct = old_rct
+
+        if not tate:
+            kk_rct = old_rct #3
+        
+        # kk_rct.move_ip(sum_mv)
         screen.blit(kk_img, kk_rct)
         bb_rct.move_ip(vx, vy)
+
+        # 画面内か判定
+        yoko, tate = check_bound(bb_rct)
+
+        # 横方向が画面外なら速度を反転
+        if not yoko:
+            vx *= -1
+
+        # 縦方向が画面外なら速度を反転
+        if not tate:
+            vy *= -1
+        
         screen.blit(bb_img, bb_rct)
         pg.display.update()
         tmr += 1
